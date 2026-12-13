@@ -1,0 +1,536 @@
+/* Palette, fonts and starfield shared with the Beyond Bytecode portfolio. */
+:root {
+  --text: #b4b8c2;
+  --text-h: #f3f4f6;
+  --muted: #8b90a0;
+  --bg: #14151a;
+  --surface: #1d1e25;
+  --border: #2e303a;
+  --accent: #b482ed;
+  --accent-bg: rgba(180, 130, 237, 0.15);
+  --header-bg: rgba(20, 21, 26, 0.8);
+  --warning: #f0c674;
+  --danger: #f28b82;
+  --star: #fff;
+  --star-accent: #b482ed;
+  --streak: rgba(255, 255, 255, 0.16);
+  --star-angle: 30deg;
+  --glow: color-mix(in srgb, var(--accent) 30%, transparent);
+
+  --sans: 'Inter Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --brand: 'Syne Variable', var(--display);
+  --mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+
+  font: 16px/1.6 var(--sans);
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Starfield: two fixed layers of tiny dots behind everything. Each layer is a
+   repeating tile of radial-gradient "stars"; the tiles use different sizes so
+   the repetition is hard to spot. Each layer is rotated by --star-angle and
+   drifts "up" in its own rotated frame by exactly one tile, then loops, so the
+   stars travel diagonally with their streaks trailing behind them (transform
+   only, so it's cheap). The layers are oversized so the rotated tiles still
+   cover the whole viewport. The near layer also twinkles. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: -50% -50% calc(-50% - var(--tile));
+  z-index: -1;
+  transform: rotate(var(--star-angle));
+  pointer-events: none;
+  background-size: var(--tile) var(--tile);
+  animation: star-drift var(--drift) linear infinite;
+}
+
+/* Far layer: many small, dim stars, slow. */
+body::before {
+  --tile: 280px;
+  --drift: 60s;
+  opacity: 0.8;
+  background-image:
+    radial-gradient(1px 1px at 23px 41px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 23px 46px, var(--streak), transparent),
+    radial-gradient(1px 1px at 97px 13px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 97px 18px, var(--streak), transparent),
+    radial-gradient(1px 1px at 151px 88px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 151px 93px, var(--streak), transparent),
+    radial-gradient(1px 1px at 211px 31px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 211px 36px, var(--streak), transparent),
+    radial-gradient(1px 1px at 61px 132px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 61px 137px, var(--streak), transparent),
+    radial-gradient(1px 1px at 182px 167px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 182px 172px, var(--streak), transparent),
+    radial-gradient(1px 1px at 254px 121px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 254px 126px, var(--streak), transparent),
+    radial-gradient(1px 1px at 37px 214px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 37px 219px, var(--streak), transparent),
+    radial-gradient(1px 1px at 119px 236px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 119px 241px, var(--streak), transparent),
+    radial-gradient(1px 1px at 232px 251px, var(--star), transparent),
+    radial-gradient(0.75px 6px at 232px 256px, var(--streak), transparent);
+}
+
+/* Near layer: fewer, larger, brighter stars, faster, twinkling. */
+body::after {
+  --tile: 430px;
+  --drift: 30s;
+  background-image:
+    radial-gradient(1.5px 1.5px at 71px 59px, var(--star), transparent),
+    radial-gradient(0.75px 12px at 71px 69px, var(--streak), transparent),
+    radial-gradient(1.5px 1.5px at 313px 104px, var(--star), transparent),
+    radial-gradient(0.75px 12px at 313px 114px, var(--streak), transparent),
+    radial-gradient(2px 2px at 197px 211px, var(--star), transparent),
+    radial-gradient(0.75px 12px at 197px 221px, var(--streak), transparent),
+    radial-gradient(1.5px 1.5px at 389px 297px, var(--star), transparent),
+    radial-gradient(0.75px 12px at 389px 307px, var(--streak), transparent),
+    radial-gradient(1.5px 1.5px at 113px 344px, var(--star), transparent),
+    radial-gradient(0.75px 12px at 113px 354px, var(--streak), transparent),
+    radial-gradient(2px 2px at 271px 391px, var(--star-accent), transparent),
+    radial-gradient(0.75px 12px at 271px 401px, var(--streak), transparent);
+  animation:
+    star-drift var(--drift) linear infinite,
+    star-twinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes star-drift {
+  from {
+    transform: rotate(var(--star-angle)) translateY(0);
+  }
+  to {
+    transform: rotate(var(--star-angle)) translateY(calc(-1 * var(--tile)));
+  }
+}
+
+@keyframes star-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+  }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Header and footer ---------- */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--header-bg);
+  backdrop-filter: blur(8px);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.9rem;
+}
+
+.brand-name {
+  font-family: var(--brand);
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--text-h);
+}
+
+.brand-tag {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.header-link {
+  font-family: var(--brand);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text);
+  white-space: nowrap;
+  transition: color 0.2s, text-shadow 0.2s;
+}
+
+.header-link:hover {
+  color: var(--accent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.site-footer {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Layout ---------- */
+
+main {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+}
+
+main.empty {
+  display: grid;
+  place-items: center;
+}
+
+main.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1.25rem;
+  /* Fill the screen below the header and footer. */
+  height: calc(100vh - 140px);
+  min-height: 480px;
+}
+
+@media (max-width: 820px) {
+  main.workspace {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .viewer {
+    height: 60vh;
+    min-height: 320px;
+  }
+}
+
+/* ---------- Drop zone (empty state) ---------- */
+
+.dropzone {
+  width: min(560px, 100%);
+  text-align: center;
+}
+
+.dropzone-target {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 3.5rem 1.5rem;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.dropzone-target:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: 0 0 24px var(--glow);
+}
+
+.dropzone-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+
+.dropzone-title {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.dropzone-hint {
+  color: var(--muted);
+}
+
+.samples {
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.link-button {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+}
+
+.link-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 21, 26, 0.75);
+  border: 3px dashed var(--accent);
+  pointer-events: none;
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+/* ---------- Viewer ---------- */
+
+.viewer {
+  position: relative;
+  min-height: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: radial-gradient(ellipse at 50% 40%, #262438 0%, #17171f 70%);
+  touch-action: none; /* let OrbitControls handle touch gestures */
+}
+
+.viewer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.viewer-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  margin: 0;
+  text-align: center;
+}
+
+/* ---------- Side panel ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow-y: auto;
+}
+
+.panel section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.panel-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  color: var(--text-h);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-heading {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.stats dt {
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--mono);
+  color: var(--text-h);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.row-label {
+  font-size: 0.92rem;
+}
+
+.checkbox {
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.segmented button {
+  padding: 0.25rem 0.85rem;
+  background: none;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 0.2s, background 0.2s;
+}
+
+.segmented button:hover {
+  color: var(--text-h);
+}
+
+.segmented button[aria-checked='true'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.warning,
+.error,
+.status {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.warning {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+}
+
+.error {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.status {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.primary {
+  margin-top: 0.35rem;
+  padding: 0.75rem 1rem;
+  background: var(--accent);
+  color: #14151a;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.primary:hover {
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 50%, transparent);
+  transform: translateY(-1px);
+}
+
+.reset {
+  align-self: flex-start;
+  margin-top: auto;
+  font-size: 0.9rem;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 3.5rem;
+  z-index: 15;
+  transform: translateX(-50%);
+  max-width: min(90vw, 480px);
+  backdrop-filter: blur(8px);
+}
+
+.loading {
+  grid-column: 1 / -1;
+  align-self: center;
+  text-align: center;
+  color: var(--muted);
+}
