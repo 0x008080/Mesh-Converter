@@ -12,6 +12,8 @@ const ConvertPanel = lazy(() =>
 )
 
 const REPO_URL = 'https://github.com/0x008080/Mesh-Converter'
+// TODO: replace with the portfolio's URL once it's deployed.
+const PORTFOLIO_URL = '#'
 
 function App() {
   const [mesh, setMesh] = useState<LoadedMesh | null>(null)
@@ -101,9 +103,14 @@ function App() {
           <span className="brand-name">Mesh Converter</span>
           <span className="brand-tag">STL ↔ PLY, right in your browser</span>
         </div>
-        <a className="header-link" href={REPO_URL} target="_blank" rel="noreferrer">
-          Source on GitHub
-        </a>
+        <nav className="header-links">
+          <a className="header-link" href={PORTFOLIO_URL}>
+            Beyond Bytecode
+          </a>
+          <a className="header-link" href={REPO_URL} target="_blank" rel="noreferrer">
+            Source on GitHub
+          </a>
+        </nav>
       </header>
 
       <main className={mesh ? 'workspace' : 'empty'}>

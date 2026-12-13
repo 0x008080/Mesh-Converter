@@ -196,6 +196,11 @@ a {
   color: var(--muted);
 }
 
+.header-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
 .header-link {
   font-family: var(--brand);
   font-weight: 600;
@@ -208,6 +213,18 @@ a {
 .header-link:hover {
   color: var(--accent);
   text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Phones: the logo and links can't share a row, so stack them, centred. */
+@media (max-width: 640px) {
+  .site-header {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+  }
+  .brand {
+    justify-content: center;
+  }
 }
 
 .site-footer {
