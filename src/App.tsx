@@ -12,7 +12,7 @@ const ConvertPanel = lazy(() =>
 )
 
 const REPO_URL = 'https://github.com/0x008080/Mesh-Converter'
-const PORTFOLIO_URL = 'https://0x008080.github.io/BeyondBytecode/'
+const PORTFOLIO_URL = 'https://beyondbytecode.com/'
 
 function App() {
   const [mesh, setMesh] = useState<LoadedMesh | null>(null)
