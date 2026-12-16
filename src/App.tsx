@@ -12,8 +12,7 @@ const ConvertPanel = lazy(() =>
 )
 
 const REPO_URL = 'https://github.com/0x008080/Mesh-Converter'
-// TODO: replace with the portfolio's URL once it's deployed.
-const PORTFOLIO_URL = '#'
+const PORTFOLIO_URL = 'https://0x008080.github.io/BeyondBytecode/'
 
 function App() {
   const [mesh, setMesh] = useState<LoadedMesh | null>(null)
